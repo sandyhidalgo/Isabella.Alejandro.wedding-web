@@ -310,6 +310,9 @@
       .vest-main-script { font-size: 3rem; }
     }
   </style>
+  <!-- Quien ya está navegando por la web no tiene que volver a abrir el sobre
+       al ir a la portada (ver main.js, initIntroScreen). -->
+  <script>try { sessionStorage.setItem('sobreAbierto', '1'); } catch (e) {}</script>
 </head>
 <body>
 

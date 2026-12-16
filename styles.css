@@ -191,7 +191,7 @@ body {
 /* Movimiento cinemático de cámara durante la apertura */
 @keyframes openingView {
   0%   { transform: rotateX(9deg) rotateY(0deg)  rotateZ(0deg); }
-  100% { transform: rotateX(5deg) rotateY(-5deg) rotateZ(0deg); }
+  100% { transform: rotateX(0deg) rotateY(0deg)  rotateZ(0deg); }
 }
 
 /* ---------- LAYOUT ---------- */
@@ -468,6 +468,44 @@ body {
   color: var(--text-mid);
 }
 
+/* ---------- CARTA = PORTADA EN PEQUEÑO ----------
+   Mismo fondo de flores y mismo título que #inicio. El título es una
+   copia exacta de .hero-lockup, escalada con --k para caber en la carta
+   (main.js calcula --k y el ancho al pulsar). */
+.letter-card {
+  background:
+    linear-gradient(rgba(250,246,241,0.45), rgba(250,246,241,0.45)),
+    url('hero.jpg') center / cover no-repeat;
+}
+.letter-card::before { display: none; }
+
+.letter-text {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 700px;
+  transform: translate(-50%, -50%) scale(var(--k, 0.45));
+  transform-origin: center center;
+  text-align: center;
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* Bloque del título: flow-root para que los márgenes queden dentro
+   y las tres copias (carta, zoom y portada) midan exactamente igual */
+.hero-lockup { display: flow-root; }
+
+.intro-zoom {
+  position: fixed;
+  left: 0;
+  top: 0;
+  display: none;
+  transform-origin: 0 0;
+  text-align: center;
+  z-index: 5;
+  pointer-events: none;
+}
+
 /* ---------- EL SOBRE ---------- */
 
 .envelope {
@@ -721,16 +759,16 @@ body {
      2.60  disolución final           0.90 s
    ========================================================= */
 
-.intro-screen.is-opening {
-  animation: introDissolve 0.90s cubic-bezier(0.4, 0, 0.2, 1) 2.60s forwards;
-}
+/* El final ya no es un fundido: la carta crece hasta ser la portada.
+   Esa fase la dirige main.js (expandirCarta) con Web Animations,
+   porque necesita medir dónde está la carta y dónde está la portada. */
 
 .intro-screen.is-opening .env-3d-stage {
   /* Sin relleno "backwards" en la cámara: así no pisa a la vibración
      antes de empezar. Encadenan exactas en 0.46 s. */
   animation:
     envShake    0.46s cubic-bezier(0.36, 0.07, 0.19, 0.97) 0s    forwards,
-    openingView 2.30s cubic-bezier(0.22, 1, 0.36, 1)       0.46s forwards;
+    openingView 1.70s cubic-bezier(0.22, 1, 0.36, 1)       0.46s forwards;
   /* Dos sombras en vez de cuatro: se rasterizan en cada fotograma
      mientras el sobre gira, y cuatro no aportaban nada visible. */
   filter:
@@ -815,7 +853,7 @@ body {
 
   @keyframes openingView {
     0%   { transform: rotateX(9deg) rotateY(0deg)  rotateZ(0deg); }
-    100% { transform: rotateX(7deg) rotateY(-2deg) rotateZ(0deg); }
+    100% { transform: rotateX(0deg) rotateY(0deg)  rotateZ(0deg); }
   }
 }
 
@@ -2871,4 +2909,9 @@ footer .footer-quote {
    petals.js además ni siquiera crea los nodos en ese caso. */
 @media (prefers-reduced-motion: reduce) {
   .petals-layer { display: none; }
+}
+
+/* Sobre ya abierto en esta visita: no se muestra (clase puesta en <head>) */
+.sin-sobre #introScreen {
+  display: none;
 }

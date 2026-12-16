@@ -8,14 +8,27 @@
   const introScreen = document.getElementById('introScreen');
   if (!introScreen) return;
 
-  const envelope  = document.getElementById('envelope');
-  const introHint = document.getElementById('introHint');
-  let   isOpening = false;
+  const envelope   = document.getElementById('envelope');
+  const introHint  = document.getElementById('introHint');
+  const letterCard = document.getElementById('letterCard');
+  const letterText = document.getElementById('letterText');
+  const introZoom  = document.getElementById('introZoom');
+  const heroLockup = document.getElementById('heroLockup');
+  const stage      = document.getElementById('env3dStage');
+  const scene      = introScreen.querySelector('.intro-scene');
+  let   isOpening  = false;
+  let   expandida  = false;
 
   function revelarWeb() {
     introScreen.style.display = 'none';
     document.body.style.overflow = '';
+    if (heroLockup) heroLockup.style.visibility = '';
+    // Recordamos que ya se abrió en esta visita (se olvida al cerrar la pestaña)
+    try { sessionStorage.setItem('sobreAbierto', '1'); } catch (e) {}
   }
+
+  let sobreYaAbierto = false;
+  try { sobreYaAbierto = sessionStorage.getItem('sobreAbierto') === '1'; } catch (e) {}
 
   /* Si llegamos desde otra página apuntando a una sección concreta
      (index.html#regalo, #contacto, #asistencia...), no tiene
@@ -35,24 +48,159 @@
     return;
   }
 
-  /* Apertura: una sola clase dispara toda la coreografía.
+  /* Si el sobre ya se abrió en esta visita y volvemos a la portada
+     (logo, "Inicio" o "Volver al Inicio" desde otra página), no lo
+     repetimos: se ve una vez por visita, no cada vez que se vuelve. */
+  if (sobreYaAbierto) {
+    revelarWeb();
+    if (destino === '#inicio') window.scrollTo(0, 0);
+    return;
+  }
+
+  /* La carta lleva una copia del título de la portada. Aquí se ajusta
+     para que quepa: mismo ancho que el de la portada y escalado con --k. */
+  function prepararCarta() {
+    if (!letterText || !heroLockup) return;
+    const rango = document.createRange();
+    rango.selectNodeContents(heroLockup);
+    const anchoTexto = rango.getBoundingClientRect().width || heroLockup.offsetWidth;
+    const k = Math.min(
+      0.86 * letterCard.offsetWidth  / anchoTexto,
+      0.80 * letterCard.offsetHeight / heroLockup.offsetHeight
+    );
+    letterText.style.width = heroLockup.offsetWidth + 'px';
+    letterText.style.setProperty('--k', k.toFixed(4));
+    encuadrarFondoCarta(k);
+  }
+
+  /* El fondo de la carta es el trozo exacto de la portada que la carta
+     ocupará cuando termine de crecer (misma foto, mismo velo crema).
+     Así, al desvanecerse la carta, debajo aparece la misma imagen y no
+     se nota el paso de una a otra. */
+  const fotoPortada = new Image();
+  fotoPortada.src = 'hero.jpg';
+
+  function encuadrarFondoCarta(k) {
+    const portada = document.getElementById('inicio');
+    if (!portada || !fotoPortada.naturalWidth) return;
+    const S  = 1 / k;
+    const B  = portada.getBoundingClientRect();
+    const H  = heroLockup.getBoundingClientRect();
+    const cw = letterCard.clientWidth, ch = letterCard.clientHeight;
+    // Esquina de la carta, en coordenadas de la portada, al final del zoom
+    const px = H.left - (cw - heroLockup.offsetWidth  * k) / 2 * S;
+    const py = H.top  - (ch - heroLockup.offsetHeight * k) / 2 * S;
+    // Foto con background-size: cover centrada en #inicio
+    const esc = Math.max(B.width / fotoPortada.naturalWidth, B.height / fotoPortada.naturalHeight);
+    const fw = fotoPortada.naturalWidth * esc, fh = fotoPortada.naturalHeight * esc;
+    const fx = B.left + (B.width - fw) / 2, fy = B.top + (B.height - fh) / 2;
+    const px_ = v => (v / S).toFixed(2) + 'px';
+    letterCard.style.background =
+      'linear-gradient(to bottom, rgba(250,246,241,0.55) 0%, rgba(250,246,241,0.35) 30%, ' +
+      'rgba(250,246,241,0.35) 70%, rgba(250,246,241,0.65) 100%) ' +
+      px_(B.left - px) + ' ' + px_(B.top - py) + ' / ' + px_(B.width) + ' ' + px_(B.height) + ' no-repeat, ' +
+      'url(hero.jpg) ' + px_(fx - px) + ' ' + px_(fy - py) + ' / ' + px_(fw) + ' ' + px_(fh) + ' no-repeat';
+  }
+
+  /* La carta crece hasta convertirse en la portada.
+     Se mide dónde está el título en la carta (L) y dónde está en la
+     portada (H). La escena entera (sobre + carta) hace zoom con el
+     mismo movimiento que lleva el título de L a H, así que la carta
+     "se acerca" a la cámara hasta llenar la pantalla. El título que
+     se ve crecer es una copia a tamaño final (#introZoom), reducida al
+     principio, para que llegue nítido y no pixelado. Al terminar queda
+     encima exacto del título real: se cambia uno por otro sin corte.
+     Solo se animan transform y opacity (los hace la tarjeta gráfica). */
+  function expandirCarta() {
+    if (expandida) return;
+    expandida = true;
+    if (!letterText || !introZoom || !heroLockup || !scene || !Element.prototype.animate) {
+      revelarWeb();
+      return;
+    }
+
+    // Congelamos el flotar de la carta para que no se mueva respecto al título
+    letterCard.getAnimations().forEach(a => a.pause());
+    stage.getAnimations().forEach(a => a.pause());
+
+    const L = letterText.querySelector('.hero-lockup').getBoundingClientRect();
+    const H = heroLockup.getBoundingClientRect();
+    if (!L.width || !H.width) { revelarWeb(); return; }
+    const S  = H.width / L.width;
+    const dx = H.left - L.left;
+    const dy = H.top  - L.top;
+
+    // Copia nítida colocada donde acabará, encogida sobre la de la carta
+    introZoom.style.left  = H.left + 'px';
+    introZoom.style.top   = H.top  + 'px';
+    introZoom.style.width = H.width + 'px';
+    introZoom.style.display = 'block';
+    letterText.style.visibility = 'hidden';
+    stage.style.filter = 'none';  // sin sombras: al crecer serían manchas oscuras
+
+    const s = scene.getBoundingClientRect();
+    scene.style.transformOrigin = (L.left - s.left) + 'px ' + (L.top - s.top) + 'px';
+
+    const duracion = 1250;
+    const curva    = 'cubic-bezier(0.65, 0, 0.35, 1)';
+    const fin      = { duration: duracion, easing: curva, fill: 'forwards' };
+
+    const zoom = introZoom.animate([
+      { transform: 'translate(' + (-dx) + 'px, ' + (-dy) + 'px) scale(' + (1 / S) + ')' },
+      { transform: 'translate(0px, 0px) scale(1)' }
+    ], fin);
+
+    scene.animate([
+      { transform: 'translate(0px, 0px) scale(1)' },
+      { transform: 'translate(' + dx + 'px, ' + dy + 'px) scale(' + S + ')' }
+    ], fin);
+
+    // El fondo oscuro se va y aparece la portada detrás
+    introScreen.querySelectorAll('.intro-bg, .intro-glow, .intro-particles').forEach(el =>
+      el.animate([{ opacity: 1 }, { opacity: 0 }],
+        { duration: duracion * 0.65, easing: 'ease-in-out', fill: 'forwards' }));
+
+    // El sobre se desvanece pronto; el papel de la carta, al final
+    [envelope, document.getElementById('envInnerGlow')].forEach(el => el && el.animate(
+      [{ opacity: 1 }, { opacity: 0 }],
+      { duration: duracion * 0.4, easing: 'ease-out', fill: 'forwards' }));
+
+    letterCard.animate([
+      { opacity: 1, offset: 0 },
+      { opacity: 1, offset: 0.4 },
+      { opacity: 0, offset: 1 }
+    ], { duration: duracion, easing: 'ease-in', fill: 'forwards' });
+
+    zoom.finished.then(revelarWeb, revelarWeb);
+  }
+
+  /* Apertura: una sola clase dispara toda la coreografía del sobre.
      Los tiempos viven en styles.css (.intro-screen.is-opening),
-     en un único reloj, para que las fases no se desincronicen. */
+     en un único reloj, para que las fases no se desincronicen.
+     Cronología total ≈ 3,45 s:
+       0,00–1,92  sello, solapa y la carta sube (CSS)
+       1,92–2,18  la carta se queda quieta un instante para leerla
+       2,18–3,43  la carta crece hasta ser la portada (expandirCarta) */
   function openEnvelope() {
     if (isOpening) return;
     isOpening = true;
 
+    window.scrollTo(0, 0);  // la portada tiene que estar donde la medimos
+    if (heroLockup) heroLockup.style.visibility = 'hidden';
+    try { prepararCarta(); } catch (e) { /* la carta sale con el tamaño por defecto */ }
+
     introScreen.classList.add('is-opening');
 
-    // El final lo marca la propia animación, no un cronómetro a ciegas.
-    introScreen.addEventListener('animationend', function onEnd(e) {
-      if (e.animationName !== 'introDissolve') return;
-      introScreen.removeEventListener('animationend', onEnd);
-      revelarWeb();
+    // Cuando la carta termina de subir, una pausa breve y crece
+    letterCard.addEventListener('animationend', function onRise(e) {
+      if (e.animationName !== 'letterRiseUnfold') return;
+      letterCard.removeEventListener('animationend', onRise);
+      setTimeout(expandirCarta, 260);
     });
 
-    // Red de seguridad por si el navegador no emite el evento.
-    setTimeout(revelarWeb, 4200);
+    // Redes de seguridad por si el navegador no emite el evento
+    setTimeout(expandirCarta, 2500);
+    setTimeout(revelarWeb, 5000);
   }
 
   envelope.addEventListener('click', openEnvelope);

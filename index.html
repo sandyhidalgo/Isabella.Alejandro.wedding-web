@@ -10,6 +10,16 @@
   <link rel="stylesheet" href="styles.css" />
   <!-- Favicon corazón -->
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>♥</text></svg>" />
+  <!-- Si el sobre ya se abrió en esta visita (o venimos a una sección concreta),
+       lo ocultamos antes de pintar nada, para que no asome un instante. -->
+  <script>
+    try {
+      if (sessionStorage.getItem('sobreAbierto') === '1' ||
+          (location.hash && location.hash !== '#inicio')) {
+        document.documentElement.classList.add('sin-sobre');
+      }
+    } catch (e) { /* sin sessionStorage: se muestra el sobre como siempre */ }
+  </script>
 </head>
 <body>
 
@@ -41,20 +51,18 @@
           <!-- La carta con efecto de brillo -->
           <div class="letter-card" id="letterCard">
             <div class="letter-shine"></div>
-            <svg class="letter-branch" viewBox="0 0 200 44" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path d="M8,22 Q50,7 100,22 Q150,37 192,18" stroke="#C9A96E" stroke-width="1.1" fill="none"/>
-              <ellipse cx="48" cy="13" rx="7" ry="3" transform="rotate(-14 48 13)" fill="#C9A96E" opacity="0.5"/>
-              <ellipse cx="100" cy="22" rx="6" ry="2.5" fill="#C9A96E" opacity="0.4"/>
-              <ellipse cx="152" cy="29" rx="7" ry="3" transform="rotate(11 152 29)" fill="#C9A96E" opacity="0.5"/>
-            </svg>
-            <p class="letter-blessing">Con la Bendición de Dios<br>y de nuestras Familias</p>
-            <div class="letter-names">
-              Isabella<br>
-              <span class="letter-y">y</span><br>
-              Alejandro
+            <!-- La carta muestra lo mismo que la portada, en pequeño: al final
+               crece hasta ocupar su sitio exacto (ver main.js, expandirCarta) -->
+            <div class="letter-text" id="letterText" aria-hidden="true">
+            <div class="hero-lockup">
+              <p class="hero-blessing">Con la Bendición de Dios<br>y de nuestras Familias</p>
+              <div class="hero-names">
+                Isabella<br>
+                <span class="hero-y">y</span>
+                Alejandro
+              </div>
             </div>
-            <div class="letter-ornament">✦ &nbsp; ✦ &nbsp; ✦</div>
-            <p class="letter-date">SÁBADO · 31 · JULIO · 2027</p>
+            </div>
           </div>
 
           <!-- El sobre -->
@@ -118,6 +126,18 @@
       </div>
 
     </div><!-- end .intro-scene -->
+
+    <!-- Copia nítida del título que crece desde la carta hasta la portada -->
+    <div class="intro-zoom" id="introZoom" aria-hidden="true">
+      <div class="hero-lockup">
+        <p class="hero-blessing">Con la Bendición de Dios<br>y de nuestras Familias</p>
+        <div class="hero-names">
+    Isabella<br>
+    <span class="hero-y">y</span>
+    Alejandro
+        </div>
+      </div>
+    </div>
   </div><!-- end .intro-screen -->
 
   <!-- ===== NAVBAR ===== -->
@@ -152,12 +172,14 @@
         <ellipse cx="160" cy="28" rx="6" ry="3" transform="rotate(25 160 28)" fill="#C9A96E" opacity="0.4"/>
       </svg>
 
-      <p class="hero-blessing">Con la Bendición de Dios<br>y de nuestras Familias</p>
+      <div class="hero-lockup" id="heroLockup">
+        <p class="hero-blessing">Con la Bendición de Dios<br>y de nuestras Familias</p>
 
-      <div class="hero-names">
-        Isabella<br>
-        <span class="hero-y">y</span>
-        Alejandro
+        <div class="hero-names">
+          Isabella<br>
+          <span class="hero-y">y</span>
+          Alejandro
+        </div>
       </div>
 
       <div class="ornament">✦ &nbsp; ✦ &nbsp; ✦</div>
