@@ -1352,6 +1352,26 @@ h1, h2, h3 {
   opacity: 0.22;
 }
 
+/* Card Shuttle — sin foto: tono crema liso parecido al de las otras dos */
+.info-card-shuttle {
+  background: linear-gradient(180deg, #F6F2EC 0%, #EDE6DD 100%);
+}
+
+.shuttle-text {
+  max-width: 260px;
+  margin: 0.8rem auto 0;
+}
+
+.shuttle-label {
+  display: block;
+  margin: 1rem 0 0.2rem;
+  font-weight: 700;
+  color: var(--text-dark);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-size: 0.72rem;
+}
+
 /* Al hacer hover la imagen se ve un poco más */
 .info-card-ceremony:hover::after {
   opacity: 0.32;
@@ -1492,43 +1512,6 @@ h1, h2, h3 {
 
 .info-card-link:hover {
   border-color: var(--gold);
-}
-
-/* =============================================
-   FOTOS
-   ============================================= */
-.photos-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 0.8rem;
-  max-width: 700px;
-  margin: 2rem auto;
-}
-
-.photo-placeholder {
-  aspect-ratio: 4/3;
-  background: var(--gold-light);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--gold);
-  font-size: 1.5rem;
-  overflow: hidden;
-}
-
-.photo-placeholder img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.photos-actions {
-  text-align: center;
-  margin-top: 1.5rem;
-  display: flex;
-  justify-content: center;
-  gap: 1rem;
-  flex-wrap: wrap;
 }
 
 /* =============================================
@@ -2095,24 +2078,6 @@ footer .footer-quote {
     margin: 0 auto;
   }
 
-  /* Fotos */
-  .photos-grid {
-    grid-template-columns: repeat(2, 1fr);
-    max-width: 100%;
-  }
-
-  .photos-actions {
-    flex-direction: column;
-    align-items: center;
-  }
-
-  .photos-actions .btn-primary,
-  .photos-actions .btn-outline {
-    width: 100%;
-    max-width: 300px;
-    justify-content: center;
-  }
-
   /* Modal */
   .modal {
     max-height: 95vh;
@@ -2452,37 +2417,6 @@ footer .footer-quote {
 
 .btn-whatsapp svg {
   flex-shrink: 0;
-}
-
-.contact-mail {
-  margin-top: 2rem;
-  padding-top: 1.5rem;
-  border-top: 1px solid var(--gold-light);
-}
-
-.contact-mail-label {
-  display: block;
-  font-family: 'Cormorant Garamond', serif;
-  font-style: italic;
-  font-size: 0.9rem;
-  color: var(--text-mid);
-  margin-bottom: 0.5rem;
-}
-
-.contact-mail-link {
-  font-family: 'Lato', sans-serif;
-  font-size: 0.82rem;
-  letter-spacing: 0.04em;
-  color: var(--gold-dark);
-  text-decoration: none;
-  border-bottom: 1px solid var(--gold-light);
-  padding-bottom: 2px;
-  transition: border-color 0.2s;
-  word-break: break-word;
-}
-
-.contact-mail-link:hover {
-  border-color: var(--gold-dark);
 }
 
 /* ---- Móvil ---- */

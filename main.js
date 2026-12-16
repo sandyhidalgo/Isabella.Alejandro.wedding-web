@@ -18,7 +18,7 @@
   }
 
   /* Si llegamos desde otra página apuntando a una sección concreta
-     (index.html#fotos, #regalo, #contacto, #asistencia...), no tiene
+     (index.html#regalo, #contacto, #asistencia...), no tiene
      sentido obligar a abrir el sobre otra vez: vamos directos.
      El sobre solo aparece al entrar por la puerta principal. */
   const destino = window.location.hash;

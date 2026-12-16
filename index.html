@@ -128,7 +128,6 @@
       <li><a href="#informacion">Información</a></li>
       <li><a href="vestimenta.html">Código de Vestimenta</a></li>
       <li><a href="alojamiento.html">Alojamiento</a></li>
-      <li><a href="#fotos">Fotos</a></li>
       <li><a href="#regalo">Regalo</a></li>
       <li><a href="#contacto">Contacto</a></li>
       <li><a href="#" class="btn-nav" onclick="openModal(); return false;">Confirmar Asistencia</a></li>
@@ -299,18 +298,6 @@
           <div class="icon-item-title">Asistencia</div>
           <div class="icon-item-desc">Confirma tu asistencia al gran día</div>
         </a>
-        <!-- Fotos -->
-        <a href="#fotos" class="icon-item fade-in">
-          <div class="icon-circle">
-            <svg viewBox="0 0 32 32" fill="none" width="26" height="26" xmlns="http://www.w3.org/2000/svg">
-              <path d="M3,10 L3,26 L29,26 L29,10 L22,10 L20,7 L12,7 L10,10 Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" fill="none"/>
-              <circle cx="16" cy="18" r="4.5" stroke="currentColor" stroke-width="1.6" fill="none"/>
-              <circle cx="25" cy="13" r="1.2" fill="currentColor"/>
-            </svg>
-          </div>
-          <div class="icon-item-title">Fotos</div>
-          <div class="icon-item-desc">Comparte y descubre las fotos de la boda</div>
-        </a>
         <!-- Regalo -->
         <a href="#regalo" class="icon-item fade-in">
           <div class="icon-circle">
@@ -396,7 +383,7 @@
         </div>
 
         <!-- SHUTTLE -->
-        <div class="info-card">
+        <div class="info-card info-card-shuttle">
           <span class="info-card-icon">
             <!-- Autobús -->
             <svg viewBox="0 0 60 44" fill="none" width="52" height="38" xmlns="http://www.w3.org/2000/svg">
@@ -419,7 +406,12 @@
           </span>
           <div class="info-card-title">Shuttle</div>
           <div class="info-card-time" style="font-size:1.2rem;margin-top:0.5rem">Autobús de ida y vuelta</div>
-          <div class="info-card-address" style="margin-top:0.8rem"><strong>Ida:</strong> al terminar la ceremonia, salida desde la puerta de la iglesia (C/ Édgar Neville 23) hacia la Finca Miravalle.<br><br><strong>Vuelta:</strong> dos autobuses hasta Plaza de Castilla, uno a las 2:00 h y otro a las 4:00 h.</div>
+          <div class="info-card-address shuttle-text">
+            <span class="shuttle-label">Ida</span>
+            Al terminar la ceremonia, desde la puerta de la iglesia hasta la Finca&nbsp;Miravalle.
+            <span class="shuttle-label">Vuelta</span>
+            Dos autobuses hasta Plaza&nbsp;de&nbsp;Castilla:<br>a las 2:00&nbsp;h y a las 4:00&nbsp;h.
+          </div>
         </div>
 
       </div>
@@ -445,30 +437,8 @@
     </div>
   </section>
 
-  <!-- ===== FOTOS ===== -->
-  <section id="fotos" class="section">
-    <div class="container" style="text-align:center">
-      <div class="divider"><span class="divider-heart">✦</span></div>
-      <h2 class="section-title">Fotos</h2>
-      <span class="section-title-script">de la Boda</span>
-      <div class="divider"><span class="divider-heart">♥</span></div>
-      <br>
-      <p class="section-subtitle fade-in">Ayúdanos a inmortalizar cada momento</p>
-
-      <div class="photos-actions fade-in" style="margin-top:2rem">
-        <a href="https://photos.app.goo.gl/skYMU7KfEQGDPowf9" target="_blank" rel="noopener" class="btn-primary">
-          Subir Fotos &nbsp;↑
-        </a>
-        <a href="https://photos.app.goo.gl/skYMU7KfEQGDPowf9" target="_blank" rel="noopener" class="btn-outline">
-          Ver Galería
-        </a>
-      </div>
-
-    </div>
-  </section>
-
   <!-- ===== REGALO ===== -->
-  <section id="regalo" class="section section-alt">
+  <section id="regalo" class="section">
     <div class="container" style="text-align:center">
       <div class="divider"><span class="divider-heart">✦</span></div>
       <h2 class="section-title">Regalo</h2>
@@ -535,7 +505,7 @@
   </section>
 
   <!-- ===== CONTACTO ===== -->
-  <section id="contacto" class="section">
+  <section id="contacto" class="section section-alt">
     <div class="container" style="text-align:center">
       <div class="divider"><span class="divider-heart">✦</span></div>
       <h2 class="section-title">Contacto</h2>
@@ -576,10 +546,6 @@
 
         </div>
 
-        <div class="contact-mail">
-          <span class="contact-mail-label">O si lo prefieres, por correo</span>
-          <a class="contact-mail-link" href="mailto:isabellayalejandro2027@gmail.com">isabellayalejandro2027@gmail.com</a>
-        </div>
 
       </div>
     </div>
