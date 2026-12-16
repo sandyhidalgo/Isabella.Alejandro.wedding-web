@@ -259,6 +259,13 @@ let selectedCompanions = 0;
 
 // Correo ya comprobado contra la lista de invitados en esta visita
 let emailVerificado = '';
+// Se pone a true al enviar: en esta misma visita ya no se puede volver a confirmar
+let yaEnviado = false;
+
+const MSG_YA_CONFIRMADO =
+  '<strong>Ya has confirmado tu asistencia.</strong>' +
+  '<span>Solo se puede responder una vez. Si necesitas cambiar algo, ' +
+  '<a href="#contacto" onclick="closeModal()">escríbenos</a> y lo cambiamos nosotros.</span>';
 
 // Tope absoluto del formulario. La lista de invitados puede permitir menos,
 // nunca más.
@@ -309,6 +316,9 @@ function openModal() {
   document.getElementById('modalOverlay').classList.add('active');
   document.body.style.overflow = 'hidden';
   renderCompanions();
+
+  // Si ya envió en esta visita, no se le deja volver a confirmar
+  if (yaEnviado) { mostrarGate(); mostrarErrorGate(MSG_YA_CONFIRMADO); return; }
 
   // Si ya comprobamos el correo en esta visita, no lo volvemos a pedir
   if (emailVerificado) goToStep(1);
@@ -435,6 +445,11 @@ async function comprobarInvitado() {
     const res = await preguntarAlServidor(url, 10000);
 
     if (res && res.error) throw new Error(res.error);
+
+    // Ya hay una respuesta con este correo: no se deja confirmar dos veces
+    if (res && res.yaConfirmado) {
+      return mostrarErrorGate(MSG_YA_CONFIRMADO);
+    }
 
     if (res && res.invitado) {
       emailVerificado = email;
@@ -727,6 +742,8 @@ async function submitForm() {
         body: JSON.stringify(data),
       });
     }
+
+    yaEnviado = true;
 
     // Ocultar indicador de pasos y mostrar confirmación
     document.querySelector('.step-indicator').style.display = 'none';
