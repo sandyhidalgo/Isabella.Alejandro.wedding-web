@@ -466,6 +466,8 @@ async function comprobarInvitado() {
         maxAcompanantes = isNaN(n) ? 0 : n;
       }
       selectedCompanions = 0;
+      busIda = null;
+      busVuelta = null;
       renderCompanions();
 
       const destino = document.getElementById('email');
@@ -520,6 +522,10 @@ function goToStep3() {
     return alert(total === 1
       ? 'Por favor, elige tu plato principal.'
       : 'Por favor, elige el plato principal de cada comensal.');
+  }
+
+  if (busIda === null || busVuelta === null) {
+    return alert('Por favor, indica si usaréis el autobús de ida y el de vuelta.');
   }
 
   goToStep(3);
@@ -619,6 +625,46 @@ const PLATOS = [
 // Se guarda aparte para no perder lo elegido al cambiar el nº de acompañantes
 let platosElegidos = [];
 
+/* ---- AUTOBÚS · plazas de ida y de vuelta ----
+   Se pregunta CUÁNTOS lo usan (0..comensales), no un sí/no por invitación:
+   en una reserva de 4 un "sí" no dice cuántas plazas contratar.
+   null = sin contestar (es obligatorio). */
+let busIda = null;
+let busVuelta = null;
+
+function renderBusChoices() {
+  const total = selectedCompanions + 1;
+  // Si bajan los acompañantes y lo elegido ya no cabe, se vuelve a preguntar
+  if (busIda    !== null && busIda    > total) busIda    = null;
+  if (busVuelta !== null && busVuelta > total) busVuelta = null;
+
+  [['bus-ida', 'ida'], ['bus-vuelta', 'vuelta']].forEach(([id, tramo]) => {
+    const caja = document.getElementById(id);
+    if (!caja) return;
+    const actual = tramo === 'ida' ? busIda : busVuelta;
+
+    // Invitación individual: "No / Sí" se entiende mejor que "0 / 1"
+    const etiqueta = n => total === 1 ? (n ? 'Sí' : 'No') : String(n);
+    caja.classList.toggle('bus-options-yesno', total === 1);
+
+    caja.innerHTML = Array.from({ length: total + 1 }, (_, n) =>
+      `<div class="bus-option${n === actual ? ' selected' : ''}" data-n="${n}" role="button" tabindex="0">${etiqueta(n)}</div>`
+    ).join('');
+
+    caja.querySelectorAll('.bus-option').forEach(el => {
+      const elegir = () => {
+        const n = Number(el.dataset.n);
+        if (tramo === 'ida') busIda = n; else busVuelta = n;
+        caja.querySelectorAll('.bus-option').forEach(o => o.classList.toggle('selected', o === el));
+      };
+      el.addEventListener('click', elegir);
+      el.addEventListener('keydown', ev => {
+        if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); elegir(); }
+      });
+    });
+  });
+}
+
 function renderMenuChoices() {
   const cont = document.getElementById('menu-platos');
   if (!cont) return;
@@ -647,6 +693,9 @@ function renderMenuChoices() {
       platosElegidos[Number(radio.name.split('-')[1])] = radio.value;
     });
   });
+
+  // El nº de plazas de autobús depende de los comensales
+  renderBusChoices();
 }
 
 function toggleOtraAlergia() {
@@ -720,6 +769,9 @@ async function submitForm() {
     telefono,
     asiste,
     acompanantes: asiste === 'si' ? selectedCompanions : 0,
+    // Plazas de autobús. Quien no viene manda 0 para que no sume.
+    busIda:    asiste === 'si' ? Math.min(busIda    ?? 0, comensales) : 0,
+    busVuelta: asiste === 'si' ? Math.min(busVuelta ?? 0, comensales) : 0,
     alergias,
     otraAlergia,
     platos,

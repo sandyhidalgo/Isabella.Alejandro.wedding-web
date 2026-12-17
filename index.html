@@ -693,6 +693,20 @@
             </p>
           </div>
 
+          <!-- Autobús · plazas de ida y de vuelta (lo genera main.js) -->
+          <div class="form-group" id="grupo-bus">
+            <label>Autobús *</label>
+            <p class="menu-help">Contratamos los autobuses según vuestras respuestas. Indicad cuántos lo usaréis en cada trayecto.</p>
+            <div class="bus-trip">
+              <p class="bus-trip-title">Ida · <em>de la iglesia a la Finca Miravalle, al terminar la ceremonia</em></p>
+              <div class="bus-options" id="bus-ida"></div>
+            </div>
+            <div class="bus-trip">
+              <p class="bus-trip-title">Vuelta · <em>de la finca a Plaza de Castilla (salidas a las 2:00 y a las 4:00)</em></p>
+              <div class="bus-options" id="bus-vuelta"></div>
+            </div>
+          </div>
+
           <div class="form-footer" style="display:flex;gap:1rem">
             <button class="btn-outline" onclick="goToStep(1)" style="flex:1;justify-content:center">← Atrás</button>
             <button class="btn-primary" onclick="goToStep3()" style="flex:2;justify-content:center">Continuar →</button>
